@@ -59,9 +59,9 @@ else
     finalFolderName = 'Files_W_HJCs_noRot\' ;
 end
 % PelvMarks={'L.ASIS';'R.ASIS';'L.PSIS';'R.PSIS';'S2';'R.Iliac';'L.Iliac'};
-RTMarks={'r_thigh1';'r_thigh2';'r_thigh3';'r_knee'}; % Some early markersets only had 3 markers on the right
-LTMarks={'L_thigh1';'L_thigh2';'L_thigh3';'L_knee'};
-PelvMarks={'L.ASIS';'r.ASIS'; 'L.PSIS';'r.PSIS'};
+RTMarks={'RTHI';'RTHIA';'RTHII';'RKNE'}; % Some early markersets only had 3 markers on the right
+LTMarks={'LTHI';'LTHIA';'LTHII';'LKNE'};
+PelvMarks={'LASI';'RASI'; 'LPSI';'RPSI'};
 
 
 statfile=[]; statfiler=[]; statfilel=[];
@@ -337,16 +337,16 @@ PMrkWrit = PMrkWritANum ; % Get rid of dialog box and select the hard-coded mark
     %For static data, locate the rotation and location of the
     %coordinate system that the known HJC is in.
     
-    RasisNum=strmatch('r.ASIS',ref_mrks,'exact');
-    LasisNum=strmatch('L.ASIS',ref_mrks,'exact');
+    RasisNum=strmatch('RASI',ref_mrks,'exact');
+    LasisNum=strmatch('LASI',ref_mrks,'exact');
     SacNum=strmatch('S2',ref_mrks,'exact');
     
     rasis=[ref_data(1,((RasisNum-1)*3+1):((RasisNum-1)*3+3))]';
     lasis=[ref_data(1,((LasisNum-1)*3+1):((LasisNum-1)*3+3))]';
     if isempty(SacNum)==1
-        RPsisNum=strmatch('r.PSIS',ref_mrks,'exact');
+        RPsisNum=strmatch('RPSI',ref_mrks,'exact');
         rpsis=ref_data(1,((RPsisNum-1)*3+1):((RPsisNum-1)*3+3))';
-        LPsisNum=strmatch('L.PSIS',ref_mrks,'exact');
+        LPsisNum=strmatch('LPSI',ref_mrks,'exact');
         lpsis=ref_data(1,((LPsisNum-1)*3+1):((LPsisNum-1)*3+3))';
         sacral=(rpsis+lpsis)/2;
     else
@@ -427,7 +427,10 @@ PMrkWrit = PMrkWritANum ; % Get rid of dialog box and select the hard-coded mark
     
     % rotate the marker data into an OpenSim model coordinate system
     if OpenSimRotation
-        R = [1 0 0; 0 0 -1; 0 1 0];
+        % R = [1 0 0; 0 0 -1; 0 1 0];
+        R = [0 0 -1;
+             0 1  0;
+             1 0  0];
     else
         R = diag([1,1,1]);
     end
@@ -696,7 +699,7 @@ x=x((1:ll),:);
 %calibration.  Then, load the markers.
 
 for i=1:length(PelvMarks)
-    PelvMrksCal(i,1)=strmatch(PelvMarks(i),mnames);
+    PelvMrksCal(i,1)=strmatch(PelvMarks(i),mnames,'exact');
 end
 
 % [Pmark_list,d]=listdlg('ListString',mnames,'PromptString','Select Pelvic Markers for Locating HJC','InitialValue',PelvMrksCal);
@@ -712,7 +715,7 @@ end
 % Then, load the markers.
 
 for i=1:length(ThMarks)
-    ThighMrksCal(i)=strmatch(ThMarks(i),mnames);
+    ThighMrksCal(i)=strmatch(ThMarks(i),mnames,'exact');
 end
 
 % [THmark_list,d]=listdlg('ListString',mnames,'PromptString','Select Thigh Markers for Locating HJC','InitialValue',ThighMrksCal);
@@ -797,8 +800,8 @@ end
 
 
 % Locate Pelv Ref Marks in file
-RASISnum=strmatch('r.ASIS',mnames);
-LASISnum=strmatch('L.ASIS',mnames);
+RASISnum=strmatch('RASI',mnames);
+LASISnum=strmatch('LASI',mnames);
 SACnum=strmatch('S2',mnames);
 
 % Find the pelvic and thigh rotation frames and vector locations to
@@ -822,8 +825,8 @@ for i=1:m
         rasis(jj,1)=[x(i,(RASISnum-1)*3+jj)]';
         lasis(jj,1)=[x(i,(LASISnum-1)*3+jj)]';
         if isempty(SACnum)==1
-            RPSISnum=strmatch('r.PSIS',mnames);
-            LPSISnum=strmatch('L.PSIS',mnames);
+            RPSISnum=strmatch('RPSI',mnames);
+            LPSISnum=strmatch('LPSI',mnames);
             sacral(jj,1)=(x(i,(RPSISnum-1)*3+jj)' + x(i,(LPSISnum-1)*3+jj)')/2;
         else
             sacral(jj,1)=[x(i,(SACnum-1)*3+jj)]';
@@ -1100,12 +1103,12 @@ function [Pelvis_Ref,Thigh_Ref]=ref_load(PelvMrks,ThighMrks,direc);
 filename='Static_Marker_Reference.trc';
 [x,tx,sfx,nsx,nmrk,mnames,file,inpath] = load_trc(filename,direc) ;
 for i=1:length(PelvMrks)
-    Pelv_Ref(1,i)=strmatch(PelvMrks(i),mnames);
+    Pelv_Ref(1,i)=strmatch(PelvMrks(i),mnames,'exact');
     Pelvis_Ref(1,(((i-1)*3+1):((i-1)*3+3)))=x(1,(((Pelv_Ref(1,i)-1)*3+1):((Pelv_Ref(1,i)-1)*3+3)));
 end
 
 for i=1:length(ThighMrks)
-    Thi_Ref(1,i)=strmatch(ThighMrks(i),mnames);
+    Thi_Ref(1,i)=strmatch(ThighMrks(i),mnames,'exact');
     Thigh_Ref(1,(((i-1)*3+1):((i-1)*3+3)))=x(1,(((Thi_Ref(1,i)-1)*3+1):((Thi_Ref(1,i)-1)*3+3)));
 end
 status=fclose('all');
@@ -1140,16 +1143,16 @@ function [datanew] = regressionHJC(mkrNames,data)
 % [filename,fileDir]=uigetfile([basedir '*.trc'],'Select Trial');
 % addpath(genpath('W:\OA_GaitRetraining\Matlab\common')) ;
 
-pelvisMarkNames = {'r.ASIS','r.PSIS','L.ASIS','L.PSIS'} ;
+pelvisMarkNames = {'RASI','RPSI','LASI','LPSI'} ;
 % 
 % [header data] = TRCload([fileDir filename]) ;
 
 [timesteps,nmars] = size(data(1:end,:));
 %marker indices
-inds.R_ASIS = (strmatch(pelvisMarkNames{1},mkrNames)-1)*3+1 ;
-inds.R_PSIS = (strmatch(pelvisMarkNames{2},mkrNames)-1)*3+1 ;
-inds.L_ASIS = (strmatch(pelvisMarkNames{3},mkrNames)-1)*3+1 ;
-inds.L_PSIS = (strmatch(pelvisMarkNames{4},mkrNames)-1)*3+1 ;
+inds.R_ASIS = (strmatch(pelvisMarkNames{1},mkrNames,'exact')-1)*3+1 ;
+inds.R_PSIS = (strmatch(pelvisMarkNames{2},mkrNames,'exact')-1)*3+1 ;
+inds.L_ASIS = (strmatch(pelvisMarkNames{3},mkrNames,'exact')-1)*3+1 ;
+inds.L_PSIS = (strmatch(pelvisMarkNames{4},mkrNames,'exact')-1)*3+1 ;
 
 L_PSIS = data(:,inds.L_PSIS:inds.L_PSIS+2)*1000;
 R_PSIS = data(:,inds.R_PSIS:inds.R_PSIS+2)*1000;

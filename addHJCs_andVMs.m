@@ -3,13 +3,13 @@ repoDir = [pwd,'\']
 addpath([repoDir, 'common']);
 
 % % % User defined vars
-dataFolder = [repoDir 'Data\overgroundForces'] ;
+dataFolder = 'C:\Users\MOBL\Downloads\trcfiles\'
 
 % For HJCs
 TNames.basepath = dataFolder ;
-TNames.static = 'static1.trc' ;
-TNames.RHJC = 'RHJC1.trc' ;
-TNames.LHJC = 'LHJC1.trc' ;
+TNames.static = 'static.trc' ;
+TNames.RHJC = 'hjc.trc' ;
+TNames.LHJC = 'hjc.trc' ;
 % % % %
 
 
@@ -25,4 +25,4 @@ TNames.trials = trialNames ;
 findHJC_Dynamic_Regression(TNames,dataFolder,true);
 
 % Add virtual markers 
-addVMsScaling([dataFolder '\Files_W_HJCs'],TNames.static)
+% addVMsScaling([dataFolder '\Files_W_HJCs'],TNames.static)
